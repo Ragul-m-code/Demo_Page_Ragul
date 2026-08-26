@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>ARUNA — Fire Kitchen & Café · Tiruvannamalai</title>
+<meta name="description" content="A slow fire kitchen and café in the shadow of Sacred Arunachala. Featuring 60 FPS 3D visuals of our crispy golden dosas and brass filter coffee.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script src="assets/js/three.min.js"></script>
+<style>
+:root{
+  --color-warm-cream:#ffedd7;
+  --color-walnut-shadow:#100904;
+  --color-bark-brown:#382416;
+  --color-cork-border:#40372e;
+  --color-driftwood:#6c5f51;
+  --color-ember-accent:#dc5000;
+
+  --surface-0:#100904;
+  --surface-1:#382416;
+  --surface-2:#40372e;
+
+  --font-primary:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+  --font-arial:Arial,sans-serif;
+
+  --text-hero:clamp(44px,11vw,190px);
+  --text-heading:clamp(32px,6vw,90px);
+  --text-heading-sm:clamp(20px,2.2vw,30px);
+  --text-subheading:clamp(15px,1.3vw,20px);
+  --text-body:clamp(19px,1.9vw,29px);
+
+  --leading-hero:0.9;
+  --leading-heading:0.9;
+  --leading-heading-sm:1.09;
+  --leading-body:1.26;
+
+  --spacing-6:6px;
+  --spacing-8:8px;
+  --spacing-10:10px;
+  --spacing-12:12px;
+  --spacing-14:14px;
+  --spacing-18:18px;
+  --spacing-20:20px;
+  --spacing-24:24px;
+  --spacing-31:31px;
+  --spacing-41:41px;
+  --spacing-45:45px;
+  --spacing-68:68px;
+  --spacing-100:100px;
+  --card-padding:20px;
+
+  --radius-full-round:999px;
+  --radius-buttons-pill:36px;
+  --radius-buttons-outlined:22.5px;
+  --radius-cards:12px;
+  --radius-inputs:0px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--surface-0);color:var(--color-warm-cream);font-family:var(--font-primary);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;width:100%;overflow-x:clip}
+body{overflow-x:clip;width:100%;line-height:var(--leading-body);font-size:var(--text-body);position:relative}
+
+/* Scroll Progress Bar */
+#progress{position:fixed;top:0;left:0;height:1px;background:var(--color-warm-cream);z-index:999;width:0%;transition:width .1s linear}
+
+/* Noise overlay */
+.noise{position:fixed;inset:0;pointer-events:none;z-index:990;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* Preloader */
+#preloader{position:fixed;inset:0;background:var(--surface-0);z-index:1000;display:flex;flex-direction:column;justify-content:space-between;padding:24px;transition:opacity .5s ease,visibility .5s}
+#preloader.done{opacity:0;visibility:hidden;pointer-events:none}
+.pre-top,.pre-bot{display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;color:var(--color-driftwood);}
+.pre-mark{font-size:clamp(44px,12vw,130px);font-weight:500;line-height:1;display:flex;overflow:hidden}
+.pre-mark span{display:inline-block;animation:preSlide .9s cubic-bezier(.22,.9,.28,1) both}
+@keyframes preSlide{from{transform:translateY(120%)}to{transform:translateY(0)}}
+.pre-pct{font-size:clamp(24px,4vw,52px);font-variant-numeric:tabular-nums;font-weight:500}
+
+/* Header & Nav */
+header.site-header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:14px 20px;display:flex;justify-content:space-between;align-items:center;
+  background:rgba(16,9,4,0.85);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,237,215,0.06);
+}
+.nav__logo{font-size:14px;font-weight:500;text-transform:uppercase;color:var(--color-warm-cream);text-decoration:none}
+.nav__links{display:flex;gap:24px;list-style:none}
+.nav__link{font-size:12px;font-weight:500;text-transform:uppercase;color:var(--color-warm-cream);text-decoration:none;transition:color .3s,opacity .3s;padding:6px 0}
+.nav__link:hover{color:var(--color-driftwood)}
+.nav__link.active{border-bottom:1px dashed var(--surface-2)}
+.nav__cta{font-size:12px;font-weight:500;text-transform:uppercase;color:var(--color-warm-cream);text-decoration:none;border:1px solid var(--color-warm-cream);padding:7.5px 18px;border-radius:var(--radius-buttons-outlined);transition:all .3s}
+.nav__cta:hover{background:var(--color-warm-cream);color:var(--surface-0)}
+
+/* Mobile Menu Toggle Button */
+.nav__mobile-toggle{
+  display:none;background:transparent;border:none;color:var(--color-warm-cream);
+  font-size:24px;cursor:pointer;padding:6px 8px;line-height:1;
+}
+
+/* Mobile Nav Drawer */
+.mobile-nav-drawer{
+  position:fixed;top:56px;left:0;right:0;bottom:0;
+  background:rgba(16,9,4,0.96);backdrop-filter:blur(20px);
+  z-index:99;display:flex;flex-direction:column;padding:32px 24px;gap:20px;
+  opacity:0;visibility:hidden;pointer-events:none;transition:all .35s ease;
+}
+.mobile-nav-drawer.open{opacity:1;visibility:visible;pointer-events:auto}
+.mobile-nav-drawer a{
+  font-size:22px;font-weight:500;text-transform:uppercase;color:var(--color-warm-cream);
+  text-decoration:none;padding:12px 0;border-bottom:1px dashed var(--surface-2);
+}
+.mobile-nav-drawer a:hover{color:var(--color-ember-accent)}
+
+/* Typography & Global utilities */
+.tagline{font-size:12px;text-transform:uppercase;color:var(--color-driftwood);font-weight:500}
+.body-voice{font-size:var(--text-body);line-height:var(--leading-body);font-weight:400;color:var(--color-warm-cream)}
+.micro-legal{font-size:8px;line-height:1.2;color:var(--color-driftwood);font-family:var(--font-arial);font-weight:500;text-transform:uppercase}
+.dashed-rule{border:none;border-top:1px dashed var(--surface-2);margin:0 20px}
+.dashed-rule--drift{border-color:var(--color-cork-border)}
+
+/* Hero Section */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding:100px 20px 36px;overflow:hidden}
+.hero__bg{position:absolute;inset:0;z-index:0;background-image:url('assets/img/hero-interior.jpg');background-size:cover;background-position:center;filter:brightness(.58) contrast(1.08)}
+.hero__bg::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--surface-0) 0%,rgba(16,9,4,.45) 60%,rgba(16,9,4,.8) 100%)}
+.hero__embers{position:absolute;inset:0;z-index:1;pointer-events:none}
+.hero__content{position:relative;z-index:2;max-width:1400px;width:100%;margin:0 auto}
+.hero__wordmark{font-size:var(--text-hero);font-weight:500;line-height:var(--leading-hero);text-transform:uppercase;margin-bottom:var(--spacing-18);display:flex;flex-wrap:wrap}
+.hero__wordmark span{display:inline-block;animation:heroMark .9s cubic-bezier(.22,.9,.28,1) both}
+@keyframes heroMark{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.hero__grid{display:grid;grid-template-columns:1.2fr 1fr auto;gap:var(--spacing-24);align-items:flex-end;padding-top:var(--spacing-20);border-top:1px dashed var(--surface-2)}
+.hero__actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+
+/* Buttons */
+.btn-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--surface-1);color:var(--color-warm-cream);font-size:13px;font-weight:500;text-transform:uppercase;padding:14px 26px;border-radius:var(--radius-buttons-pill);text-decoration:none;border:none;cursor:pointer;min-height:48px;transition:transform .3s,background .3s}
+.btn-pill:hover{transform:translateY(-2px);background:var(--surface-2)}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:var(--color-warm-cream);font-size:13px;font-weight:500;text-transform:uppercase;padding:7.5px 18px;border-radius:var(--radius-buttons-outlined);text-decoration:none;border:1px solid var(--color-warm-cream);cursor:pointer;min-height:48px;transition:all .3s}
+.btn-ghost:hover{background:var(--color-warm-cream);color:var(--surface-0)}
+
+/* Marquee Bar */
+.marquee-bar{overflow:hidden;white-space:nowrap;background:var(--surface-1);border-top:1px dashed var(--surface-2);border-bottom:1px dashed var(--surface-2);padding:12px 0;position:relative;z-index:3}
+.marquee-track{display:inline-flex;gap:36px;animation:marquee 32s linear infinite;text-transform:uppercase;font-size:11px;font-weight:500}
+.marquee-track b{color:var(--color-warm-cream)}
+.marquee-track i{color:var(--surface-2);font-style:normal}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============================================================
+   GRAND DYNAMIC 60 FPS 360° SHOWCASE SECTION
+   ============================================================ */
+.showcase-3d{
+  position:relative;min-height:100vh;background:var(--surface-0);
+  overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  padding:var(--spacing-68) 20px var(--spacing-31);
+  transition:background .5s ease;
+}
+.showcase-3d--coffee{
+  background:#1a0c04;
+}
+.showcase-3d--coffee::before{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(ellipse 90% 70% at 50% 38%, rgba(92,42,12,0.22) 0%, transparent 68%),
+                   url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.62' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.22'/%3E%3C/svg%3E");
+  opacity:.55;
+}
+
+.showcase-bg-typography{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;pointer-events:none;z-index:1;user-select:none;
+}
+.showcase-bg-typography .bg-line{
+  font-size:clamp(38px,11vw,180px);font-weight:500;line-height:0.86;
+  text-transform:uppercase;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:1.2px rgba(255,237,215,0.06);
+  transition:all .5s ease;
+}
+.showcase-bg-typography .bg-line--filled{
+  color:rgba(255,237,215,0.025);-webkit-text-stroke:1.2px rgba(255,237,215,0.10);
+}
+
+.showcase-header{
+  position:relative;z-index:10;display:flex;justify-content:space-between;
+  align-items:flex-start;gap:var(--spacing-20);max-width:1440px;margin:0 auto;width:100%;flex-wrap:wrap;
+}
+.showcase-header__title{display:flex;flex-direction:column;gap:var(--spacing-6);flex:1;min-width:260px}
+.showcase-header__title h2{font-size:clamp(28px,4.5vw,72px);line-height:var(--leading-heading);text-transform:uppercase}
+
+/* Switcher Tabs */
+.showcase-tabs{
+  display:inline-flex;background:var(--surface-1);border:1px solid var(--surface-2);
+  border-radius:var(--radius-full-round);padding:4px;gap:4px;
+}
+.showcase-tab{
+  padding:10px 20px;border-radius:var(--radius-full-round);background:transparent;
+  border:none;color:var(--color-driftwood);font-size:12px;font-weight:500;
+  text-transform:uppercase;cursor:pointer;min-height:42px;
+  transition:all .3s ease;display:flex;align-items:center;gap:6px;
+}
+.showcase-tab:hover{color:var(--color-warm-cream)}
+.showcase-tab.active{background:var(--color-warm-cream);color:var(--surface-0);}
+
+/* 3D Master Canvas Stage */
+.showcase-stage-wrap{
+  position:relative;z-index:5;flex:1;min-height:50vh;
+  display:flex;justify-content:center;align-items:center;padding:16px 0;
+}
+.showcase-canvas-container{
+  width:100%;height:100%;position:relative;
+  display:flex;justify-content:center;align-items:center;
+}
+
+/* Real-Time Projected 3D Hotspots */
+.showcase-hotspots-layer{
+  position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden;
+}
+.hotspot{
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;
+  transition:opacity .3s ease, transform .2s ease;
+}
+.hotspot__pin{
+  width:36px;height:36px;border-radius:50%;
+  background:rgba(210,184,138,0.92);backdrop-filter:blur(4px);
+  border:1px solid rgba(210,184,138,0.42);color:#2b1a08;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:500;cursor:pointer;min-width:36px;min-height:36px;
+  box-shadow:0 0 0 1px rgba(210,184,138,0.24),0 0 22px rgba(210,184,138,0.48),0 3px 14px rgba(0,0,0,0.38);
+  animation:hotspotPulse 2.4s infinite ease-in-out;
+}
+@keyframes hotspotPulse{
+  0%,100%{transform:scale(1);box-shadow:0 0 0 1px rgba(210,184,138,0.24),0 0 22px rgba(210,184,138,0.48),0 3px 14px rgba(0,0,0,0.38);}
+  50%{transform:scale(1.14);box-shadow:0 0 0 1px rgba(210,184,138,0.32),0 0 30px rgba(210,184,138,0.66),0 4px 18px rgba(0,0,0,0.42);}
+}
+.hotspot__card{
+  position:absolute;bottom:42px;left:50%;transform:translateX(-50%) translateY(8px);
+  width:clamp(220px,68vw,280px);background:var(--surface-1);
+  border:1px solid var(--surface-2);border-radius:12px;padding:14px;
+  color:var(--color-warm-cream);opacity:0;visibility:hidden;pointer-events:none;
+  transition:all .3s cubic-bezier(.22,.9,.28,1);z-index:20;
+}
+.hotspot:hover .hotspot__card,.hotspot.active .hotspot__card{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);
+}
+.hotspot__tag{font-size:9px;font-family:var(--font-arial);text-transform:uppercase;color:var(--color-ember-accent);font-weight:500;margin-bottom:4px;display:block}
+.hotspot__card h4{font-size:14px;font-weight:500;margin-bottom:4px;color:var(--color-warm-cream)}
+.hotspot__card p{font-size:12px;line-height:1.35;color:var(--color-driftwood)}
+
+/* Controls & Footer */
+.showcase-footer{
+  position:relative;z-index:10;display:grid;grid-template-columns:1.2fr 1fr auto;
+  gap:var(--spacing-24);align-items:center;max-width:1440px;margin:0 auto;width:100%;
+  padding-top:var(--spacing-18);border-top:1px dashed var(--surface-2);
+}
+.showcase-desc h3{font-size:var(--text-subheading);font-weight:500;text-transform:uppercase;margin-bottom:4px}
+.showcase-desc p{font-size:13px;color:var(--color-driftwood);max-width:44ch;line-height:1.4}
+.showcase-meta{display:flex;gap:var(--spacing-20);flex-wrap:wrap}
+.showcase-meta-item{display:flex;flex-direction:column;gap:2px}
+.showcase-meta-item span{font-size:10px;text-transform:uppercase;color:var(--color-driftwood);}
+.showcase-meta-item b{font-size:15px;font-weight:500;color:var(--color-warm-cream)}
+.showcase-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-control{
+  background:var(--surface-1);border:1px solid var(--surface-2);color:var(--color-warm-cream);
+  font-size:11px;font-weight:500;text-transform:uppercase;padding:10px 16px;border-radius:var(--radius-full-round);cursor:pointer;min-height:42px;
+  transition:all .3s ease;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-control:hover{border-color:var(--color-warm-cream);background:var(--surface-2)}
+
+/* ============================================================
+   EDITORIAL CULINARY FEATURES
+   ============================================================ */
+.culinary-feature{
+  padding:var(--spacing-68) 20px;background:var(--surface-0);
+  position:relative;z-index:2;overflow:hidden;
+}
+.culinary-feature__grid{
+  display:grid;grid-template-columns:1.15fr 1fr;gap:var(--spacing-45);
+  align-items:center;max-width:1440px;margin:0 auto;
+}
+.culinary-feature--reverse .culinary-feature__grid{
+  grid-template-columns:1fr 1.15fr;
+}
+.culinary-feature--reverse .culinary-feature__image{order:2}
+.culinary-feature--reverse .culinary-feature__copy{order:1}
+
+.culinary-feature__image{
+  position:relative;overflow:hidden;border-radius:var(--radius-cards);
+  border:1px solid var(--surface-2);
+}
+.culinary-feature__image img{
+  width:100%;aspect-ratio:4/3;object-fit:cover;display:block;
+  filter:brightness(.94) contrast(1.04);
+  transition:transform .9s cubic-bezier(.22,.9,.28,1),filter .9s ease;
+}
+.culinary-feature:hover .culinary-feature__image img{
+  transform:scale(1.05);filter:brightness(1.0) contrast(1.04);
+}
+.image-badge{
+  position:absolute;bottom:14px;left:14px;
+  background:rgba(16,9,4,.85);backdrop-filter:blur(10px);
+  border:1px solid var(--surface-2);color:var(--color-warm-cream);
+  font-size:10px;font-family:var(--font-arial);text-transform:uppercase;padding:6px 12px;border-radius:var(--radius-full-round);font-weight:500;
+}
+
+.culinary-feature__copy{display:flex;flex-direction:column;gap:var(--spacing-18)}
+.culinary-feature__copy h2{font-size:clamp(28px,4.2vw,64px);line-height:var(--leading-heading);max-width:14ch;text-transform:uppercase}
+.feature-meta{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-14);
+  padding-top:var(--spacing-20);border-top:1px dashed var(--surface-2);
+}
+.meta-item{display:flex;flex-direction:column;gap:3px}
+.meta-item span{font-size:10px;text-transform:uppercase;color:var(--color-driftwood);}
+.meta-item b{font-size:15px;font-weight:500;color:var(--color-warm-cream)}
+
+/* GALLERY & PLATES PINNED HORIZONTAL SHOWCASE */
+.gallery{
+  position:relative;height:360vh;
+  background:var(--surface-0);
+}
+.gallery__pin{
+  position:sticky;top:0;height:100vh;
+  display:flex;flex-direction:column;justify-content:center;
+  overflow:hidden;width:100%;box-sizing:border-box;
+  padding:30px 0;
+}
+.gallery__head{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 40px 16px;position:relative;z-index:2;flex-wrap:wrap;gap:14px;
+  max-width:1440px;margin:0 auto;width:100%;box-sizing:border-box;flex-shrink:0;
+}
+.gallery__title-wrap{display:flex;flex-direction:column;gap:4px}
+.gallery__title-wrap h2{font-size:clamp(32px,5.5vw,76px);text-transform:uppercase;line-height:1}
+.gallery__controls{display:flex;align-items:center;gap:12px}
+.gallery__count{
+  font-size:13px;font-weight:700;color:var(--color-warm-cream);
+  background:var(--surface-1);border:1px solid var(--surface-2);
+  padding:8px 16px;border-radius:var(--radius-full-round);
+  font-variant-numeric:tabular-nums;letter-spacing:.06em;
+}
+.gallery__nav-btn{
+  width:42px;height:42px;border-radius:50%;background:var(--surface-1);
+  border:1px solid var(--surface-2);color:var(--color-warm-cream);
+  font-size:18px;font-weight:700;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;transition:all .3s ease;
+}
+.gallery__nav-btn:hover{background:var(--color-warm-cream);color:var(--surface-0);border-color:#fff}
+
+.gallery__filters{
+  display:flex;gap:8px;padding:0 40px 16px;overflow-x:auto;scrollbar-width:none;
+  max-width:1440px;margin:0 auto;width:100%;box-sizing:border-box;flex-shrink:0;
+}
+.gallery__filters::-webkit-scrollbar{display:none}
+.filter-btn{
+  background:var(--surface-1);border:1px solid var(--surface-2);color:var(--color-driftwood);
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;
+  padding:8px 18px;border-radius:var(--radius-full-round);cursor:pointer;white-space:nowrap;
+  transition:all .3s ease;
+}
+.filter-btn:hover{color:var(--color-warm-cream);border-color:var(--color-driftwood)}
+.filter-btn.active{background:var(--color-ember-accent);color:#fff;border-color:var(--color-ember-accent)}
+
+.gallery__track-wrapper{
+  position:relative;width:100%;overflow:hidden;
+  flex-grow:1;display:flex;align-items:center;
+}
+.gallery__track{
+  display:flex;gap:var(--spacing-18);padding:10px 40px 20px;
+  width:max-content;will-change:transform;
+  transform:translate3d(0,0,0);
+  transition:transform 0.06s cubic-bezier(0,0,0.2,1);
+}
+
+.gcard{
+  flex:0 0 clamp(280px,32vw,420px);
+  display:flex;flex-direction:column;border:1px solid var(--surface-2);
+  border-radius:var(--radius-cards);background:var(--surface-1);
+  overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.5);
+  transition:transform .4s ease,border-color .4s ease,box-shadow .4s ease;
+}
+.gcard:hover{
+  transform:translateY(-6px);border-color:var(--color-warm-cream);
+  box-shadow:0 24px 60px rgba(0,0,0,.7);
+}
+.gcard figure{position:relative;overflow:hidden;aspect-ratio:4/3;background:var(--surface-0)}
+.gcard img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:brightness(.94) contrast(1.05);
+  transition:transform .8s cubic-bezier(.22,.9,.28,1);
+}
+.gcard:hover img{transform:scale(1.08)}
+.gcard__tag{
+  position:absolute;top:12px;left:12px;font-size:10px;font-family:var(--font-arial);
+  letter-spacing:.08em;color:var(--color-warm-cream);background:rgba(16,9,4,.85);
+  padding:5px 12px;border-radius:var(--radius-full-round);text-transform:uppercase;font-weight:700;
+  backdrop-filter:blur(8px);
+}
+.gcard figcaption{
+  display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-10);
+  padding:16px 18px;background:var(--surface-1);border-top:1px dashed var(--surface-2);
+}
+.gcard figcaption b{font-size:15px;font-weight:700;text-transform:uppercase;color:var(--color-warm-cream)}
+.gcard figcaption span{font-size:15px;color:var(--color-ember-glow);font-weight:700}
+
+@media(max-width:768px){
+  .gallery{height:auto;padding:var(--spacing-68) 0 var(--spacing-45)}
+  .gallery__pin{position:static;height:auto;padding:0}
+  .gallery__head{padding:0 20px 14px}
+  .gallery__filters{padding:0 20px 14px}
+  .gallery__track-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .gallery__track{width:auto;transform:none !important;padding:10px 20px 20px;scroll-snap-type:x mandatory}
+  .gcard{flex:0 0 82vw;scroll-snap-align:start}
+}
+/* MENU */
+.section-head{padding:var(--spacing-68) 20px var(--spacing-24);display:flex;flex-direction:column;gap:var(--spacing-10);position:relative;z-index:2;max-width:1440px;margin:0 auto;width:100%}
+.section-head h2{font-size:clamp(32px,5.5vw,78px);max-width:16ch;text-transform:uppercase}
+.section-head .body-voice{max-width:46ch}
+
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-18);padding:0 20px var(--spacing-41);position:relative;z-index:2;max-width:1440px;margin:0 auto}
+.dish{perspective:900px}
+.dish__card{
+  height:100%;display:flex;flex-direction:column;
+  border:1px solid var(--surface-2);border-radius:var(--radius-cards);
+  background:var(--surface-1);overflow:hidden;
+  transform-style:preserve-3d;will-change:transform;
+  transition:border-color .35s ease;
+}
+.dish:hover .dish__card{border-color:var(--color-driftwood);}
+.dish__media{position:relative;overflow:hidden}
+.dish__media img{
+  width:100%;aspect-ratio:4/3;object-fit:cover;display:block;
+  filter:brightness(.92) contrast(1.05);
+  transition:transform .8s cubic-bezier(.22,.9,.28,1),filter .8s ease;
+}
+.dish:hover .dish__media img{transform:scale(1.07);filter:brightness(1) contrast(1.04)}
+.dish__idx{
+  position:absolute;top:10px;left:10px;font-size:9px;font-family:var(--font-arial);
+  color:var(--color-warm-cream);
+  background:rgba(16,9,4,.85);padding:4px 10px;border-radius:var(--radius-full-round);
+  text-transform:uppercase;font-weight:500;backdrop-filter:blur(8px);
+}
+.dish__body{display:flex;flex-direction:column;gap:var(--spacing-8);padding:var(--card-padding);flex:1;transform:translateZ(18px)}
+.dish__name{font-size:var(--text-heading-sm);line-height:var(--leading-heading-sm);font-weight:500}
+.dish__desc{font-size:13px;font-weight:400;line-height:1.38;color:var(--color-driftwood);flex:1}
+.dish__foot{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--surface-2);padding-top:var(--spacing-10);margin-top:auto}
+.dish__price{font-size:var(--text-subheading);font-weight:500}
+.menu-more{display:flex;justify-content:center;padding-bottom:var(--spacing-68)}
+
+/* STORY */
+.story{
+  min-height:auto;padding:var(--spacing-68) 20px;
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-45);
+  align-content:center;overflow:hidden;max-width:1440px;margin:0 auto;
+}
+.story__lede{font-size:clamp(30px,4.5vw,70px);max-width:13ch;position:relative;z-index:2;text-transform:uppercase}
+.story__copy{display:flex;flex-direction:column;gap:var(--spacing-20);justify-content:center}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:var(--spacing-24);margin-top:var(--spacing-31);list-style:none}
+.stat{display:flex;flex-direction:column;gap:4px}
+.stat b{font-size:clamp(32px,4vw,62px);line-height:.9;font-weight:500;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;text-transform:uppercase;color:var(--color-driftwood)}
+.timeline{list-style:none;margin-top:var(--spacing-10)}
+.timeline li{display:grid;grid-template-columns:84px 1fr;gap:var(--spacing-18);padding:var(--spacing-12) 0;border-bottom:1px dashed var(--surface-2);transition:padding-left .3s ease}
+.timeline li:hover{padding-left:var(--spacing-8)}
+.timeline li:first-child{border-top:1px dashed var(--surface-2)}
+.timeline time{font-size:11px;text-transform:uppercase;color:var(--color-driftwood)}
+.timeline p{font-size:13px;font-weight:500;text-transform:uppercase;line-height:1.25}
+
+/* RITUALS */
+.rituals{min-height:auto;padding:var(--spacing-68) 20px;display:flex;flex-direction:column;justify-content:center;gap:var(--spacing-20);max-width:1440px;margin:0 auto;width:100%}
+.ritual-row{
+  display:grid;grid-template-columns:minmax(100px,.6fr) 1.2fr 2fr auto;
+  align-items:baseline;gap:var(--spacing-18);
+  padding:var(--spacing-20) 0;border-bottom:1px dashed var(--surface-2);
+  transition:background .3s ease;
+}
+.ritual-row:first-of-type{border-top:1px dashed var(--surface-2)}
+.ritual-row h3{font-size:clamp(22px,2.8vw,38px);transition:color .3s ease;text-transform:uppercase}
+.ritual-row:hover h3{color:var(--color-driftwood)}
+.ritual-row time{font-size:11px;text-transform:uppercase;color:var(--color-driftwood)}
+.ritual-row p{font-size:13px;font-weight:400;line-height:1.35;color:var(--color-warm-cream)}
+.ritual-row em{font-style:normal;font-size:12px;text-transform:uppercase;color:var(--color-driftwood);white-space:nowrap;font-weight:500}
+
+/* VISIT */
+.visit{display:grid;grid-template-columns:1fr 1fr;gap:var(--spacing-45);padding:var(--spacing-68) 20px;min-height:auto;align-content:center;max-width:1440px;margin:0 auto}
+.visit__form{display:flex;flex-direction:column;gap:var(--spacing-20)}
+.visit__form h2{font-size:clamp(32px,4.5vw,70px);max-width:12ch;text-transform:uppercase}
+.field{display:flex;flex-direction:column;gap:var(--spacing-6)}
+.field label{font-size:11px;text-transform:uppercase;color:var(--color-driftwood);font-weight:500}
+.field input{
+  background:transparent;border:0;border-bottom:1px solid var(--color-warm-cream);
+  border-radius:var(--radius-inputs);color:var(--color-warm-cream);
+  font-family:inherit;font-size:var(--text-subheading);font-weight:500;text-transform:uppercase;
+  padding:8px 2px;padding-right:32px;border-radius:0;min-height:44px;
+}
+.field input::placeholder{color:var(--color-driftwood)}
+.field input:focus-visible{outline:none;border-bottom-style:dashed}
+.field-row{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--spacing-14)}
+.form-ok{font-size:13px;font-weight:500;text-transform:uppercase;display:none;margin-top:var(--spacing-10);color:var(--color-warm-cream)}
+.visit__info{display:flex;flex-direction:column;gap:var(--spacing-20);justify-content:center}
+.visit__block{display:flex;flex-direction:column;gap:var(--spacing-6);border-top:1px dashed var(--surface-2);padding-top:var(--spacing-12)}
+.visit__block h4{font-size:11px;text-transform:uppercase;color:var(--color-driftwood);font-weight:500}
+.visit__block p{font-size:var(--text-subheading);line-height:1.25;text-transform:uppercase}
+.visit__block a.u-link{font-size:var(--text-subheading);line-height:1.25;color:var(--color-warm-cream);text-decoration:none}
+.visit__block a.u-link:hover{color:var(--color-driftwood)}
+.visit__coords{font-size:9px;font-family:var(--font-arial);text-transform:uppercase;color:var(--color-ember-accent);font-weight:500}
+.social-row{display:flex;gap:var(--spacing-14);flex-wrap:wrap}
+.social-row a{color:var(--color-driftwood);text-decoration:none;text-transform:uppercase;font-size:12px;font-weight:500;padding:6px 0}
+.social-row a:hover{color:var(--color-warm-cream)}
+
+/* FOOTER */
+footer{padding:var(--spacing-31) 20px var(--spacing-24);display:flex;flex-direction:column;gap:var(--spacing-20);max-width:1440px;margin:0 auto;width:100%}
+.footer-row{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-18);flex-wrap:wrap}
+.footer-nav{display:flex;gap:var(--spacing-14);list-style:none;flex-wrap:wrap}
+.footer-nav a{color:var(--color-driftwood);text-decoration:none;text-transform:uppercase;font-size:12px;font-weight:500;padding:6px 0}
+.footer-nav a:hover{color:var(--color-warm-cream)}
+.credit{font-size:12px;color:var(--color-ember-accent);text-decoration:none;text-transform:uppercase;font-weight:500}
+
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .75s cubic-bezier(.22,.9,.28,1),transform .75s cubic-bezier(.22,.9,.28,1);transition-delay:var(--d,0ms)}
+[data-reveal].in{opacity:1;transform:translateY(0)}
+
+/* ============================================================
+   RESPONSIVE MEDIA QUERIES (MOBILE & TABLET EXCELLENCE)
+   ============================================================ */
+@media (max-width:1024px){
+  .showcase-footer{grid-template-columns:1fr;gap:var(--spacing-18)}
+  .menu-grid{grid-template-columns:repeat(2,1fr)}
+  .culinary-feature__grid{grid-template-columns:1fr;gap:var(--spacing-31)}
+  .culinary-feature--reverse .culinary-feature__image{order:1}
+  .culinary-feature--reverse .culinary-feature__copy{order:2}
+  .feature-meta{grid-template-columns:repeat(3,1fr)}
+  .story{grid-template-columns:1fr;gap:var(--spacing-31)}
+  .visit{grid-template-columns:1fr;gap:var(--spacing-31)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .ritual-row{grid-template-columns:1fr;gap:var(--spacing-6)}
+  .hero__grid{grid-template-columns:1fr;gap:var(--spacing-18)}
+}
+
+@media (max-width:768px){
+  .nav__links{display:none}
+  .nav__mobile-toggle{display:block}
+  header.site-header{padding:12px 16px}
+  .hero{padding:84px 16px 28px}
+  .showcase-3d{padding:var(--spacing-45) 16px var(--spacing-24)}
+  .showcase-stage-wrap{min-height:30vh;max-height:36vh}
+  .showcase-canvas-container{height:30vh;max-height:300px}
+  .showcase-3d--dosa .showcase-stage-wrap{min-height:42vh;max-height:42vh}
+  .showcase-3d--dosa .showcase-canvas-container{height:42vh;max-height:420px}
+  .showcase-tabs{width:100%;justify-content:center}
+  .showcase-tab{flex:1;justify-content:center}
+  .hotspot__pin{width:28px;height:28px;min-width:28px;min-height:28px;font-size:13px}
+  .showcase-footer{grid-template-columns:1fr !important;gap:14px;padding-top:14px}
+  .showcase-desc{order:1}
+  .showcase-meta{order:2;width:100%;justify-content:space-between;gap:14px}
+  .showcase-meta-item{flex:1;min-width:0}
+  .showcase-meta-item b{font-size:14px;word-break:break-word}
+  .showcase-actions{order:3;width:100%;flex-direction:column;align-items:stretch;gap:10px}
+  .showcase-actions .btn-pill,.showcase-actions .btn-control{width:100%;justify-content:center;white-space:nowrap;min-width:0;max-width:100%;box-sizing:border-box}
+  .dish__foot{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;flex-wrap:nowrap}
+  .dish__foot .btn-ghost{width:auto;flex:0 0 auto;padding:10px 18px;font-size:12px;min-height:42px;white-space:nowrap;box-sizing:border-box}
+  .menu-more{padding:0 16px;box-sizing:border-box}
+  .menu-more .btn-ghost{width:100%;max-width:100%;box-sizing:border-box;justify-content:center;white-space:nowrap}
+  .culinary-feature{padding:28px 16px}
+  .culinary-feature__grid{gap:20px !important}
+  .culinary-feature--reverse .culinary-feature__grid{grid-template-columns:1fr !important}
+  .culinary-feature--reverse .culinary-feature__image{order:2}
+  .culinary-feature--reverse .culinary-feature__copy{order:1}
+  .feature-meta{grid-template-columns:repeat(2,1fr)}
+  .section-head{padding:var(--spacing-45) 16px var(--spacing-18)}
+  .menu-grid{grid-template-columns:1fr;padding:0 16px var(--spacing-31)}
+  .menu-more{padding:0 16px;box-sizing:border-box}
+  .menu-more .btn-ghost{width:100%;max-width:100%;box-sizing:border-box}
+  .field-row{grid-template-columns:1fr}
+  .story{padding:var(--spacing-45) 16px}
+  .rituals{padding:var(--spacing-45) 16px}
+  .visit{padding:var(--spacing-45) 16px}
+  footer{padding:var(--spacing-24) 16px}
+  .footer-row{flex-direction:column;align-items:flex-start;gap:14px}
+  .btn-pill, .btn-ghost{width:100%}
+  .showcase-actions{width:100%}
+  .showcase-actions .btn-pill{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="progress"></div>
+<div class="noise"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+  <div class="pre-top">
+    <span>Tiruvannamalai · 12.2253° N</span>
+    <span>Fire Kitchen &amp; 3D Visuals</span>
+  </div>
+  <div class="pre-mark" id="preMark"></div>
+  <div class="pre-bot">
+    <span>Slow Morning Coals</span>
+    <span class="pre-pct" id="prePct">00</span>
+  </div>
+</div>
+
+<!-- SITE HEADER -->
+<header class="site-header">
+  <a class="nav__logo" href="#intro">Aruna</a>
+  <ul class="nav__links">
+    <li><a class="nav__link active" href="#intro">Intro</a></li>
+    <li><a class="nav__link" href="#showcase-3d">3D Visuals</a></li>
+    <li><a class="nav__link" href="#plates">Plates</a></li>
+    <li><a class="nav__link" href="#story">Story</a></li>
+    <li><a class="nav__link" href="#visit">Visit</a></li>
+  </ul>
+  <a class="nav__cta" href="#visit">Table</a>
+  <button class="nav__mobile-toggle" id="mobileMenuBtn" type="button" aria-label="Toggle Menu"></button>
+</header>
+
+<!-- MOBILE NAVIGATION DRAWER -->
+<div class="mobile-nav-drawer" id="mobileDrawer">
+  <a href="#intro" class="mobile-link">Home</a>
+  <a href="#showcase-3d" class="mobile-link">3D Visuals</a>
+  <a href="#plates" class="mobile-link">Plates</a>
+  <a href="#menu" class="mobile-link">Menu</a>
+  <a href="#story" class="mobile-link">Story</a>
+  <a href="#rituals" class="mobile-link">Rituals</a>
+  <a href="#visit" class="mobile-link">Reserve a Table</a>
+</div>
+
+<!-- HERO SECTION -->
+<main>
+<section class="hero" id="intro">
+  <div class="hero__bg"></div>
+  <div class="hero__embers" id="embers"></div>
+  <div class="hero__content">
+    <p class="tagline" data-reveal>Fire Kitchen &amp; Café · Est. 2016</p>
+    <h1 class="hero__wordmark" id="wordmark"></h1>
+    <div class="hero__grid">
+      <p class="body-voice" data-reveal style="--d:200ms">Slow food roasted on cast iron and wood embers under the holy mountain. A sanctuary for quiet mornings and golden dosas.</p>
+      <div data-reveal style="--d:300ms">
+        <span class="micro-legal">Chengam Road, Near Ramana Ashram<br>7:30 AM — 10:30 PM Daily</span>
+      </div>
+      <div class="hero__actions" data-reveal style="--d:400ms">
+        <a class="btn-pill magnet" href="#showcase-3d">Explore In 3D</a>
+        <a class="btn-ghost magnet" href="#menu">View Plates</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE BAR -->
+<div class="marquee-bar">
+  <div class="marquee-track" id="marqueeTrack"></div>
+</div>
+
+<!-- ============================================================
+     GRAND DYNAMIC 60 FPS 360° SHOWCASE SECTION
+     ============================================================ -->
+<section class="showcase-3d showcase-3d--coffee" id="showcase-3d">
+  <!-- Kinetic Outline Background Typography -->
+  <div class="showcase-bg-typography">
+    <div class="bg-line" id="bgLine1">MALABAR</div>
+    <div class="bg-line bg-line--filled" id="bgLine2">COFFEE PURE</div>
+    <div class="bg-line" id="bgLine3">BRAND</div>
+  </div>
+
+  <!-- Showcase Header & Switcher Tabs -->
+  <div class="showcase-header">
+    <div class="showcase-header__title">
+      <p class="tagline">Photorealistic 360° Culinary Showcase</p>
+      <h2 id="showcaseTitle">Malabar Filter Coffee</h2>
+    </div>
+    <div class="showcase-tabs">
+       <button class="showcase-tab" id="tabDosa" type="button" style="display:none" aria-hidden="true">Crispy Dosa</button>
+       <button class="showcase-tab active" id="tabCoffee" type="button">Filter Coffee</button>
+    </div>
+  </div>
+
+  <!-- Central 3D Spinning Stage -->
+  <div class="showcase-stage-wrap">
+    <div class="showcase-canvas-container" id="masterStage"></div>
+    <div class="showcase-hotspots-layer" id="hotspotsLayer"></div>
+  </div>
+
+  <!-- Showcase Footer Meta & Interactive Controls -->
+  <div class="showcase-footer">
+    <div class="showcase-desc">
+      <h3 id="showcaseSubhead">Frothed Velvet in Traditional Brass Davarah &amp; Tumbler</h3>
+      <p id="showcaseDesc">Dark-roasted Peaberry &amp; Plantation-A beans with 15% chicory, drip-brewed in aged golden-copper brass until crowned with the large distinct swirled crema dome.</p>
+    </div>
+    <div class="showcase-meta">
+      <div class="showcase-meta-item">
+        <span id="metaLabel1">Vessel</span>
+        <b id="metaVal1">Aged Brass</b>
+      </div>
+      <div class="showcase-meta-item">
+        <span id="metaLabel2">House Price</span>
+        <b id="metaVal2">₹ 90</b>
+      </div>
+      <div class="showcase-meta-item">
+        <span id="metaLabel3">Craft</span>
+        <b id="metaVal3">Hammered &amp; Engraved</b>
+      </div>
+    </div>
+    <div class="showcase-actions">
+      <button class="btn-control" id="btnAutoSpin" type="button">
+        <span id="spinStateLabel">Auto-Spin: ON</span>
+      </button>
+      <button class="btn-control" id="btnResetView" type="button">
+        <span>Reset 360°</span>
+      </button>
+      <a class="btn-pill magnet" href="#visit">Taste at Aruna</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     EDITORIAL CULINARY FEATURE 1: THE FLAME & THE TAVA
+     ============================================================ -->
+<section class="culinary-feature" id="fire-kitchen">
+  <div class="culinary-feature__grid">
+    <div class="culinary-feature__image" data-reveal>
+      <img src="assets/img/dish-masala-dosa.jpg" alt="Artisanal Masala Dosa Platter" loading="lazy">
+      <span class="image-badge">Cast Iron Flame · Artisanal Chutneys</span>
+    </div>
+    <div class="culinary-feature__copy">
+      <p class="tagline" data-reveal>The Flame &amp; The Tava</p>
+      <h2 data-reveal style="--d:100ms">Crisped to perfection over roaring wood embers.</h2>
+      <p class="body-voice" data-reveal style="--d:200ms">Our batter is slow-fermented for sixteen hours using heirloom paddy and organic black gram. When it meets the scorching seasoned cast iron tava, it blossoms into a golden-laced lattice — crisp outside, tender within, and paired with hand-ground chutneys tempered fresh to order.</p>
+      <div class="feature-meta" data-reveal style="--d:300ms">
+        <div class="meta-item"><span>Griddle</span><b>Cast Iron</b></div>
+        <div class="meta-item"><span>Fermentation</span><b>16 Hours</b></div>
+        <div class="meta-item"><span>Tempering</span><b>Gingelly Oil</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     THE PLATES: ARTISANAL PINNED HORIZONTAL GALLERY
+     ============================================================ -->
+<section class="gallery" id="plates">
+  <div class="gallery__pin">
+    <div class="gallery__head">
+      <div class="gallery__title-wrap">
+        <p class="tagline" data-reveal>From the Pass · Morning to Night</p>
+        <h2 data-reveal style="--d:100ms">The Plates.</h2>
+      </div>
+      <div class="gallery__controls" data-reveal style="--d:150ms">
+        <button class="gallery__nav-btn" id="galPrev" type="button" aria-label="Previous Plate">‹</button>
+        <span class="gallery__count" id="galCount">01 / 11</span>
+        <button class="gallery__nav-btn" id="galNext" type="button" aria-label="Next Plate">›</button>
+      </div>
+    </div>
+    <div class="gallery__filters" data-reveal style="--d:200ms">
+      <button class="filter-btn active" data-filter="all" type="button">All Plates</button>
+      <button class="filter-btn" data-filter="dosa" type="button">Dosas &amp; Hearth</button>
+      <button class="filter-btn" data-filter="woodfire" type="button">Wood Fire &amp; Oven</button>
+      <button class="filter-btn" data-filter="bowls" type="button">Bowls &amp; Greens</button>
+      <button class="filter-btn" data-filter="coffee" type="button">Coffee &amp; Desserts</button>
+    </div>
+    <div class="gallery__track-wrapper">
+      <div class="gallery__track" id="galTrack"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="dashed-rule">
+
+<!-- MENU SECTION -->
+<header class="section-head" id="menu">
+  <p class="tagline" data-reveal>The Short List</p>
+  <h2 data-reveal style="--d:100ms">A taste you'll remember.</h2>
+  <p class="body-voice" data-reveal style="--d:200ms">Six signature plates crafted fresh from morning market harvests and wood fire ovens.</p>
+</header>
+
+<div class="menu-grid" id="menuGrid"></div>
+<div class="menu-more" data-reveal>
+  <a class="btn-ghost magnet" href="#visit">Reserve to Taste the Full Menu</a>
+</div>
+
+<!-- ============================================================
+     EDITORIAL CULINARY FEATURE 2: THE DAWN BREWING RITUAL
+     ============================================================ -->
+<section class="culinary-feature culinary-feature--reverse" id="dawn-ritual">
+  <div class="culinary-feature__grid">
+    <div class="culinary-feature__image" data-reveal>
+      <img src="assets/img/dish-filter-coffee.jpg" alt="South Indian Filter Coffee Ritual" loading="lazy">
+      <span class="image-badge">Pure Brass · Drip Decoction</span>
+    </div>
+    <div class="culinary-feature__copy">
+      <p class="tagline" data-reveal>The Dawn Ritual</p>
+      <h2 data-reveal style="--d:100ms">Aerated in brass until it crowns like velvet.</h2>
+      <p class="body-voice" data-reveal style="--d:200ms">Dark-roasted Peaberry &amp; Plantation-A beans with 15% roasted chicory, drip-brewed at dawn in a heavy brass cylinder. Aerated meters high between tumbler and davarah to create thick, bubbly micro-foam crema that holds its warmth while you take in the morning silhouette of Arunachala.</p>
+      <div class="feature-meta" data-reveal style="--d:300ms">
+        <div class="meta-item"><span>Roast</span><b>Peaberry 85/15</b></div>
+        <div class="meta-item"><span>Vessel</span><b>Solid Brass</b></div>
+        <div class="meta-item"><span>Crema</span><b>Aerated Foam</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="dashed-rule dashed-rule--drift">
+
+<!-- STORY SECTION -->
+<section class="story" id="story">
+  <div>
+    <h2 class="story__lede" data-reveal>We were three friends with a flame.</h2>
+    <ul class="stats">
+      <li class="stat"><b data-count="10">0</b><span>Years of service</span></li>
+      <li class="stat"><b data-count="3" data-pad="2">0</b><span>Founders</span></li>
+      <li class="stat"><b data-count="140" data-suffix="+">0</b><span>Dishes &amp; brews</span></li>
+      <li class="stat"><b data-count="1" data-pad="2">0</b><span>Mountain</span></li>
+    </ul>
+  </div>
+  <div class="story__copy">
+    <p class="body-voice" data-reveal>It began with three friends who could cook, a rented room near Ramana Ashram, and a stubborn belief that good food belongs somewhere quiet. We set our tables in the shadow of Arunachala and let the hill set the pace of every service since.</p>
+    <p class="body-voice" data-reveal style="--d:150ms">In December 2022 a traveller on his way to Pondicherry stopped for lunch and never really left. By October 2023 Rajesh was a partner, and the dream outgrew the room it started in.</p>
+    <ul class="timeline" data-reveal style="--d:250ms">
+      <li><time>2016</time><p>The first twelve seats open near Ramana Ashram</p></li>
+      <li><time>DEC 2022</time><p>Rajesh Bhatia walks in off Chengam Road</p></li>
+      <li><time>OCT 2023</time><p>A third partner joins the dream</p></li>
+      <li><time>TODAY</time><p>The long table — open every day, 7:30 AM – 10:30 PM</p></li>
+    </ul>
+  </div>
+</section>
+
+<hr class="dashed-rule">
+
+<!-- RITUALS SECTION -->
+<section class="rituals" id="rituals">
+  <p class="tagline" data-reveal>House Rituals</p>
+  <div class="ritual-row" data-reveal>
+    <h3>Dawn</h3><time>07:30 – 11:30</time>
+    <p>Smoothie bowls, hot dosas straight off the seasoned iron with chutney duo, and steaming brass filter coffee while mist blankets Arunachala.</p>
+    <em>Dosa &amp; Coffee · ₹350</em>
+  </div>
+  <div class="ritual-row" data-reveal style="--d:100ms">
+    <h3>Noon</h3><time>12:00 – 16:00</time>
+    <p>Salads and soul bowls under the fans — hippie, bliss, falafel buddha — with lime tea for the heat.</p>
+    <em>Hippie Salad · ₹350</em>
+  </div>
+  <div class="ritual-row" data-reveal style="--d:200ms">
+    <h3>Dusk</h3><time>17:00 – 21:00</time>
+    <p>Wood-fired pizzas and pastas as Arunachala turns copper and the inner path fills with chants.</p>
+    <em>Wood-Fired Pizza · ₹390</em>
+  </div>
+  <div class="ritual-row" data-reveal style="--d:300ms">
+    <h3>Night</h3><time>21:00 – 22:30</time>
+    <p>Gelato, raw cacao bowls, and one last brass filter coffee before the mountain goes quiet.</p>
+    <em>Cacao Bowl · ₹320</em>
+  </div>
+</section>
+
+<hr class="dashed-rule dashed-rule--drift">
+
+<!-- VISIT & RESERVATION SECTION -->
+<section class="visit" id="visit">
+  <form class="visit__form" id="reserveForm" novalidate>
+    <p class="tagline" data-reveal>Reservations</p>
+    <h2 data-reveal style="--d:100ms">Take a seat by the fire.</h2>
+    <div class="field" data-reveal style="--d:200ms">
+      <label for="fName">Name</label>
+      <input id="fName" name="name" type="text" placeholder="Your name" autocomplete="name" required>
+    </div>
+    <div class="field" data-reveal style="--d:260ms">
+      <label for="fPhone">Phone</label>
+      <input id="fPhone" name="phone" type="tel" placeholder="+91 ····" autocomplete="tel" required>
+    </div>
+    <div class="field-row" data-reveal style="--d:320ms">
+      <div class="field"><label for="fDate">Date</label><input id="fDate" name="date" type="date" required></div>
+      <div class="field"><label for="fTime">Time</label><input id="fTime" name="time" type="time" min="07:30" max="21:30" value="19:30" required></div>
+      <div class="field"><label for="fGuests">Guests</label><input id="fGuests" name="guests" type="number" min="1" max="12" value="2" required></div>
+    </div>
+    <div data-reveal style="--d:380ms">
+      <button class="btn-pill magnet" type="submit">Request a Table</button>
+      <p class="form-ok" id="formOk">Received — we'll call before the coals are lit.</p>
+      <p class="micro-legal" style="margin-top:var(--spacing-12)">* Open Mon–Sun 7:30 AM – 10:30 PM · Walk-ins welcome before 8 PM</p>
+    </div>
+  </form>
+
+  <div class="visit__info">
+    <div class="visit__block" data-reveal>
+      <h4>Find Us</h4>
+      <p>Plot 11–12, Chengam Road,<br>Vip Garden, near Ramana Ashram,<br>Tiruvannamalai 606603</p>
+      <span class="visit__coords">12.2253° N · 79.0716° E</span>
+    </div>
+    <div class="visit__block" data-reveal style="--d:120ms">
+      <h4>Call or Write</h4>
+      <a class="u-link" href="tel:+918870057753">+91 9345891216 </a>
+      <a class="u-link" href="mailto:dreamingtreecafe@gmail.com">demopageragul@gmail.com</a>
+    </div>
+    <div class="visit__block" data-reveal style="--d:240ms">
+      <h4>Hours</h4>
+      <p>Mon – Sun · 7:30 AM – 10:30 PM</p>
+    </div>
+    <div class="visit__block" data-reveal style="--d:360ms">
+      <h4>Follow</h4>
+      <div class="social-row">
+        <a class="u-link" href="#" rel="noopener">Instagram</a>
+        <a class="u-link" href="#" rel="noopener">Maps</a>
+        <a class="u-link" href="#" rel="noopener">WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <hr class="dashed-rule">
+  <div class="footer-row">
+    <a class="nav__logo" href="#intro">Aruna</a>
+    <ul class="footer-nav">
+      <li><a class="u-link" href="#intro">Home</a></li>
+      <li><a class="u-link" href="#showcase-3d">3D Visuals</a></li>
+      <li><a class="u-link" href="#plates">Plates</a></li>
+      <li><a class="u-link" href="#story">Story</a></li>
+      <li><a class="u-link" href="#visit">Visit</a></li>
+    </ul>
+    <a class="credit" href="#intro">Fire Kitchen &amp; 3D Visual Experience</a>
+  </div>
+  <p class="micro-legal">* ARUNA Fire Kitchen &amp; Café, Tiruvannamalai. Featuring 60 FPS 360° Dosa and Filter Coffee visuals.</p>
+</footer>
+
+<script type="module">
+import { initSpinningShowcase } from './assets/js/3d-models.js?v=759';
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(pointer:fine)').matches;
+const small = innerWidth < 768;
+
+// Mobile Menu Drawer Toggle
+const menuBtn = document.getElementById('mobileMenuBtn');
+const mobileDrawer = document.getElementById('mobileDrawer');
+if (menuBtn && mobileDrawer) {
+  menuBtn.addEventListener('click', () => {
+    const isOpen = mobileDrawer.classList.toggle('open');
+    menuBtn.textContent = isOpen ? 'Close' : 'Menu';
+  });
+  document.querySelectorAll('.mobile-link').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileDrawer.classList.remove('open');
+      menuBtn.textContent = 'Menu';
+    });
+  });
+}
+
+// Preloader
+const pre = document.getElementById('preloader');
+document.getElementById('preMark').innerHTML = [...'ARUNA'].map((c,i) => `<span style="animation-delay:${i*70}ms">${c}</span>`).join('');
+const pctEl = document.getElementById('prePct');
+let p = 0, loaded = false;
+addEventListener('load', () => loaded = true);
+const pt = setInterval(() => {
+  p = Math.min(99, p + (loaded ? 15 : 4));
+  pctEl.textContent = String(p).padStart(2, '0');
+  if (p >= 99 && loaded) {
+    clearInterval(pt);
+    pctEl.textContent = '100';
+    setTimeout(() => {
+      pre.classList.add('done');
+      document.body.style.overflow = '';
+    }, 150);
+  }
+}, 40);
+document.body.style.overflow = 'hidden';
+
+// Hero Wordmark
+const wordmark = document.getElementById('wordmark');
+wordmark.innerHTML = [...'ARUNA'].map((c,i) => `<span style="animation-delay:${120+i*80}ms">${c}</span>`).join('');
+
+// Marquee
+const words = ['Crispy Dosa in 3D', 'Brass Filter Coffee', 'Wood Fire Kitchen', 'Slow Mornings', 'Arunachala Flame', 'Artisanal Chutneys'];
+const seq = words.map(w => `<b>${w}</b><i>—</i>`).join('');
+document.getElementById('marqueeTrack').innerHTML = seq + seq + seq;
+
+// Menu grid
+const featured = [
+  ['dish-masala-dosa.jpg','Crispy Masala Dosa','Slow-fermented roasted dosa with spiced potato masala and fresh chutney duo.',260,'Signature'],
+  ['dish-caprese-dosa.jpeg','Caprese Dosa','Blistered dosa folded over sautéed tomatoes, fresh mozzarella, and sweet basil.',340,'Fusion'],
+  ['dish-margherita.jpg','Wood-Fired Margherita','San Marzano tomatoes, fresh mozzarella, and sweet basil roasted over wood fire.',390,'Wood Fire'],
+  ['dish-moroccan-eggs.jpg','Moroccan Shakshuka','Sizzling cast iron skillet with poached eggs, cumin tomato sauce, and feta.',300,'House'],
+  ['dish-sunshine-bowl.jpg','Sunshine Smoothie Bowl','Golden mango, pineapple, and papaya with kiwi slices and toasted coconut.',320,'Vegan'],
+  ['dish-filter-coffee.jpg','Brass Filter Coffee','Rich dark roast drip-brewed and frothed in pure brass until it stands like velvet.',90,'Ritual']
+];
+document.getElementById('menuGrid').innerHTML = featured.map(([img,name,desc,price,tag],i) => `
+  <article class="dish" data-reveal style="--d:${(i%3)*100}ms">
+    <div class="dish__card">
+      <div class="dish__media"><img src="assets/img/${img}" alt="${name}" loading="lazy"><span class="dish__idx">0${i+1} · ${tag}</span></div>
+      <div class="dish__body">
+        <h3 class="dish__name">${name}</h3>
+        <p class="dish__desc">${desc}</p>
+        <div class="dish__foot"><span class="dish__price">₹ ${price}</span><button class="btn-ghost" type="button" onclick="document.getElementById('visit').scrollIntoView()">Reserve</button></div>
+      </div>
+    </div>
+  </article>`).join('');
+
+// Plates Pinned Horizontal Showcase Gallery Track
+const plates = [
+  { img: 'dish-masala-dosa.jpg', name: 'Crispy Masala Dosa', price: 260, tag: 'Signature', cat: 'dosa' },
+  { img: 'dish-caprese-dosa.jpeg', name: 'Caprese Dosa', price: 340, tag: 'Fusion', cat: 'dosa' },
+  { img: 'dish-margherita.jpg', name: 'Wood-Fired Margherita', price: 390, tag: 'Wood Fire', cat: 'woodfire' },
+  { img: 'dish-moroccan-eggs.jpg', name: 'Sizzling Shakshuka', price: 300, tag: 'Cast Iron', cat: 'woodfire' },
+  { img: 'dish-pasta-pesto.jpg', name: 'Handmade Pasta Pesto', price: 360, tag: 'Fresh', cat: 'woodfire' },
+  { img: 'dish-sunshine-bowl.jpg', name: 'Sunshine Smoothie Bowl', price: 320, tag: 'Vegan', cat: 'bowls' },
+  { img: 'dish-hippie-salad.jpg', name: 'Organic Hippie Salad', price: 350, tag: 'Organic', cat: 'bowls' },
+  { img: 'dish-greek-salad.jpg', name: 'Heirloom Greek Salad', price: 350, tag: 'Farm Fresh', cat: 'bowls' },
+  { img: 'dish-filter-coffee.jpg', name: 'Brass Filter Coffee', price: 90, tag: 'Ritual', cat: 'coffee' },
+  { img: 'dish-choc-bowl.jpg', name: 'Raw Cacao Acai Bowl', price: 320, tag: 'Raw Cacao', cat: 'coffee' },
+  { img: 'dish-waffles.jpg', name: 'Wild Berry Waffles', price: 330, tag: 'Sweet', cat: 'coffee' }
+];
+
+const galSection = document.getElementById('plates');
+const galTrack = document.getElementById('galTrack');
+const galCount = document.getElementById('galCount');
+
+function renderPlates(filter = 'all') {
+  const filtered = filter === 'all' ? plates : plates.filter(p => p.cat === filter);
+  galTrack.innerHTML = filtered.map((p, i) => `
+    <article class="gcard" data-idx="${i + 1}">
+      <figure>
+        <img src="assets/img/${p.img}" alt="${p.name}" loading="lazy">
+        <span class="gcard__tag">0${i + 1} · ${p.tag}</span>
+      </figure>
+      <figcaption>
+        <b>${p.name}</b>
+        <span>₹ ${p.price}</span>
+      </figcaption>
+    </article>
+  `).join('');
+  if (galCount) galCount.textContent = `01 / ${String(filtered.length).padStart(2, '0')}`;
+  updatePinnedScroll();
+}
+
+renderPlates('all');
+
+// Filter button clicks
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderPlates(btn.dataset.filter);
+  });
+});
+
+// Pinned Horizontal Scroll Synchronization
+function updatePinnedScroll() {
+  if (!galSection || !galTrack || window.innerWidth <= 768) return;
+  
+  const rect = galSection.getBoundingClientRect();
+  const totalScrollable = galSection.offsetHeight - window.innerHeight;
+  if (totalScrollable <= 0) return;
+  
+  // Progress from 0 to 1
+  const currentScroll = -rect.top;
+  const progress = Math.max(0, Math.min(1, currentScroll / totalScrollable));
+  
+  const maxTranslate = galTrack.scrollWidth - window.innerWidth + 80;
+  if (maxTranslate > 0) {
+    const targetX = -progress * maxTranslate;
+    galTrack.style.transform = `translate3d(${targetX.toFixed(1)}px, 0, 0)`;
+  }
+  
+  // Dynamic Live Counter Update
+  const cards = galTrack.querySelectorAll('.gcard');
+  if (cards.length > 0) {
+    const activeIdx = Math.min(cards.length, Math.max(1, Math.round(progress * (cards.length - 1)) + 1));
+    if (galCount) {
+      galCount.textContent = `${String(activeIdx).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+    }
+  }
+}
+
+window.addEventListener('scroll', updatePinnedScroll, { passive: true });
+window.addEventListener('resize', updatePinnedScroll);
+
+// Arrow Navigation
+const btnPrev = document.getElementById('galPrev');
+const btnNext = document.getElementById('galNext');
+if (btnPrev && galSection) {
+  btnPrev.addEventListener('click', () => {
+    const step = window.innerHeight * 0.4;
+    window.scrollBy({ top: -step, behavior: 'smooth' });
+  });
+}
+if (btnNext && galSection) {
+  btnNext.addEventListener('click', () => {
+    const step = window.innerHeight * 0.4;
+    window.scrollBy({ top: step, behavior: 'smooth' });
+  });
+}
+
+// Reveal Observers
+const io = new IntersectionObserver(es => {
+  es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.10 });
+document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+// Number Counters
+const cio = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, target = +el.dataset.count, pad = +(el.dataset.pad||0), suf = el.dataset.suffix||'';
+    const t0 = performance.now(), dur = 1400;
+    const step = t => {
+      const k = Math.min(1, (t-t0)/dur), ease = 1 - Math.pow(1-k, 3);
+      el.textContent = String(Math.round(target*ease)).padStart(pad,'0') + suf;
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    cio.unobserve(el);
+  });
+}, { threshold: 0.4 });
+document.querySelectorAll('[data-count]').forEach(el => cio.observe(el));
+
+// Scroll progress
+const bar = document.getElementById('progress');
+let ticking = false;
+function frame() {
+  ticking = false;
+  const doc = document.documentElement;
+  bar.style.width = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight) * 100) + '%';
+}
+addEventListener('scroll', () => {
+  if (!ticking) { ticking = true; requestAnimationFrame(frame); }
+}, { passive: true });
+frame();
+
+// Pointer effects
+if (finePointer) {
+  document.querySelectorAll('.dish__card').forEach(card => {
+    const wrap = card.parentElement;
+    wrap.addEventListener('pointermove', e => {
+      const r = wrap.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateX(${(-y*7).toFixed(2)}deg) rotateY(${(x*9).toFixed(2)}deg)`;
+    });
+    wrap.addEventListener('pointerleave', () => { card.style.transform = ''; });
+  });
+
+  document.querySelectorAll('.magnet').forEach(btn => {
+    btn.addEventListener('pointermove', e => {
+      const r = btn.getBoundingClientRect();
+      btn.style.transform = `translate(${((e.clientX - r.left - r.width/2) * 0.16).toFixed(1)}px,${((e.clientY - r.top - r.height/2) * 0.24).toFixed(1)}px)`;
+    });
+    btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+  });
+}
+
+// Navigation Spy
+const links = [...document.querySelectorAll('.nav__link')];
+const spyTargets = ['intro','showcase-3d','plates','story','visit'].map(id => document.getElementById(id)).filter(Boolean);
+const spy = new IntersectionObserver(es => {
+  es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
+  });
+}, { rootMargin: '-45% 0px -50% 0px' });
+spyTargets.forEach(s => spy.observe(s));
+
+// Reservation Form
+const reserve = document.getElementById('reserveForm');
+const dateInput = document.getElementById('fDate');
+if (dateInput) dateInput.min = new Date().toISOString().split('T')[0];
+if (reserve) {
+  reserve.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!reserve.checkValidity()) { reserve.reportValidity(); return; }
+    document.getElementById('formOk').style.display = 'block';
+    reserve.querySelector('.btn-pill').disabled = true;
+  });
+}
+
+// =============================================================
+// GRAND DYNAMIC 60 FPS 360° SHOWCASE CONTROLLER
+// =============================================================
+const showcaseData = {
+  dosa: {
+    bgLine1: 'CRISP & GOLDEN',
+    bgLine2: 'DOSA PLATTER',
+    bgLine3: 'CRISP & GOLDEN',
+    title: 'Crispy Golden Dosa Platter',
+    subhead: 'Two Rolled Dosas with Coconut & Tomato Chutneys',
+    desc: 'Slow-fermented rice and urad dal batter roasted golden-brown on seasoned pan. Served on a matte black stoneware thali with fresh coconut chutney tempered with whole dried red chili pod and mustard seeds, and house spicy tomato-chili chutney.',
+    metaLabel1: 'Iron Griddle',
+    metaVal1: 'Cast Iron Flame',
+    metaLabel2: 'House Price',
+    metaVal2: '₹ 260',
+    metaLabel3: 'Ritual',
+    metaVal3: 'Dawn to Dusk',
+    hotspots: [
+      {
+        orbit: { baseAngle: 5.31, radiusX: 0.32, radiusY: 0.08, centerY: 0.66 },
+        title: 'Golden-Copper Tumbler',
+        desc: 'Highly polished golden-copper filter coffee tumbler in front-left foreground, now spaced from dosa with clear gap.',
+        tag: '01 · TUMBLER'
+      },
+      {
+        orbit: { baseAngle: 5.09, radiusX: 0.11, radiusY: 0.07, centerY: 0.56 },
+        title: 'Crispy Dosa — Left',
+        desc: 'Dark golden-brown deeply roasted crispy dosa with porous batter, caramelized ridges and oily sheen.',
+        tag: '02 · DOSA'
+      },
+      {
+        orbit: { baseAngle: 1.81, radiusX: 0.15, radiusY: 0.07, centerY: 0.55 },
+        title: 'Crispy Dosa — Right',
+        desc: 'Second rolled masala dosa stacked side-by-side, deeply roasted with potato masala at ends.',
+        tag: '03 · DOSA'
+      },
+      {
+        orbit: { baseAngle: 1.48, radiusX: 0.06, radiusY: 0.06, centerY: 0.57 },
+        title: 'Dosa Overlap Centre',
+        desc: 'Central overlapping region where two dosas meet — crisp lattice texture highlighted by studio lighting.',
+        tag: '04 · CRUST'
+      },
+      {
+        orbit: { baseAngle: 1.11, radiusX: 0.29, radiusY: 0.08, centerY: 0.545 },
+        title: 'Chutney Bowls',
+        desc: 'Two distinct metal katoris front-right — white coconut and rich red tomato chutney, flat on black plate with zero clipping.',
+        tag: '05 · CHUTNEY'
+      }
+    ]
+  },
+  coffee: {
+    bgLine1: 'MALABAR',
+    bgLine2: 'COFFEE PURE',
+    bgLine3: 'BRAND',
+    title: 'Malabar Filter Coffee',
+    subhead: 'Aged Brass Davarah & Tumbler with Hand-Beaten Patina',
+    desc: 'Dark-roasted Peaberry & Plantation-A beans with 15% chicory, drip-brewed and aerated in aged golden-copper brass until crowned with the large distinct textured crema dome.',
+    metaLabel1: 'Vessel',
+    metaVal1: 'Aged Brass',
+    metaLabel2: 'House Price',
+    metaVal2: '₹ 90',
+    metaLabel3: 'Craft',
+    metaVal3: 'Hammered & Engraved',
+    hotspots: [
+      {
+        orbit: { baseAngle: 0.06, radiusX: 0.13, radiusY: 0.05, centerY: 0.64 },
+        title: 'Hammered Brass — Tamil Script',
+        desc: 'Aged golden-copper tumbler with horizontal hammer marks, micro-scratches and distinct Tamil foundry engraving at centre.',
+        tag: '01 · TUMBLER'
+      },
+      {
+        orbit: { baseAngle: 1.42, radiusX: 0.14, radiusY: 0.05, centerY: 0.48 },
+        title: 'Hand-Beaten Flank',
+        desc: 'Left flank showing deep hammer dents, tarnished wear and soft product-lit reflections on aged brass.',
+        tag: '02 · HAMMER'
+      },
+      {
+        orbit: { baseAngle: 4.86, radiusX: 0.14, radiusY: 0.05, centerY: 0.46 },
+        title: 'Lower Right Patina',
+        desc: 'Lower-right tumbler wall just above the davarah rim — dark tarnish streaks and lower Tamil stamp with diamond.',
+        tag: '03 · PATINA'
+      },
+      {
+        orbit: { baseAngle: 0.06, radiusX: 0.36, radiusY: 0.08, centerY: 0.30 },
+        title: 'Deep Brass Davarah',
+        desc: 'Tall deep-walled davarah with flared lip, front-center diamond mark and hand-beaten wavy texture holding the tumbler.',
+        tag: '04 · DAVARAH'
+      }
+    ]
+  }
+};
+
+let currentShowcaseType = 'coffee';
+let activeShowcaseInstance = null;
+let isAutoSpinActive = true;
+
+function renderHotspots(type) {
+  const container = document.getElementById('hotspotsLayer');
+  container.innerHTML = '';
+  const spots = showcaseData[type].hotspots;
+  const registered = [];
+
+  spots.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'hotspot';
+    el.innerHTML = `
+      <button class="hotspot__pin" type="button" aria-label="${s.title}">+</button>
+      <div class="hotspot__card">
+        <span class="hotspot__tag">${s.tag}</span>
+        <h4>${s.title}</h4>
+        <p>${s.desc}</p>
+      </div>
+    `;
+
+    el.querySelector('.hotspot__pin').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const wasActive = el.classList.contains('active');
+      document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+      if (!wasActive) el.classList.add('active');
+    });
+
+    container.appendChild(el);
+
+    registered.push({
+      domEl: el,
+      orbit: s.orbit
+    });
+  });
+
+  return registered;
+}
+
+document.addEventListener('click', () => {
+  document.querySelectorAll('.hotspot').forEach(h => h.classList.remove('active'));
+});
+
+function loadShowcase(type) {
+  currentShowcaseType = type;
+  const data = showcaseData[type];
+
+  // Toggle backdrops and mobile sizing per model
+  const sc = document.getElementById('showcase-3d');
+  if (sc) {
+    sc.classList.toggle('showcase-3d--coffee', type === 'coffee');
+    sc.classList.toggle('showcase-3d--dosa', type === 'dosa');
+  }
+
+  // Update background typography
+  document.getElementById('bgLine1').textContent = data.bgLine1;
+  document.getElementById('bgLine2').textContent = data.bgLine2;
+  document.getElementById('bgLine3').textContent = data.bgLine3;
+
+  // Update text & meta
+  document.getElementById('showcaseTitle').textContent = data.title;
+  document.getElementById('showcaseSubhead').textContent = data.subhead;
+  document.getElementById('showcaseDesc').textContent = data.desc;
+  document.getElementById('metaLabel1').textContent = data.metaLabel1;
+  document.getElementById('metaVal1').textContent = data.metaVal1;
+  document.getElementById('metaLabel2').textContent = data.metaLabel2;
+  document.getElementById('metaVal2').textContent = data.metaVal2;
+  document.getElementById('metaLabel3').textContent = data.metaLabel3;
+  document.getElementById('metaVal3').textContent = data.metaVal3;
+
+  // Update switcher tabs
+  document.getElementById('tabDosa').classList.toggle('active', type === 'dosa');
+  document.getElementById('tabCoffee').classList.toggle('active', type === 'coffee');
+
+  // Render Hotspots
+  const registeredSpots = renderHotspots(type);
+
+  // Re-initialize 60 FPS 360 instance in masterStage
+  if (activeShowcaseInstance) {
+    activeShowcaseInstance.destroy();
+  }
+  const stage = document.getElementById('masterStage');
+  activeShowcaseInstance = initSpinningShowcase(stage, type, {
+    autoSpin: isAutoSpinActive,
+    initialAngle: 0
+  });
+
+  if (activeShowcaseInstance && activeShowcaseInstance.setHotspots) {
+    activeShowcaseInstance.setHotspots(registeredSpots);
+  }
+}
+
+const spinStateLabel = document.getElementById('spinStateLabel');
+
+document.getElementById('btnAutoSpin').addEventListener('click', () => {
+  if (activeShowcaseInstance) {
+    isAutoSpinActive = activeShowcaseInstance.toggleAutoSpin();
+    spinStateLabel.textContent = `Auto-Spin: ${isAutoSpinActive ? 'ON' : 'OFF'}`;
+  }
+});
+
+document.getElementById('btnResetView').addEventListener('click', () => {
+  if (activeShowcaseInstance) {
+    activeShowcaseInstance.resetView();
+  }
+});
+
+document.getElementById('tabDosa').addEventListener('click', () => {
+  if (currentShowcaseType !== 'dosa') loadShowcase('dosa');
+});
+
+document.getElementById('tabCoffee').addEventListener('click', () => {
+  if (currentShowcaseType !== 'coffee') loadShowcase('coffee');
+});
+
+// Initial load
+try {
+loadShowcase('coffee');
+} catch (e) {
+  console.warn('Showcase initial load failed', e);
+}
+</script>
+</body>
+</html>
